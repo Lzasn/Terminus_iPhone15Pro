@@ -1391,7 +1391,9 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     }
     if (!haveSlide) {
         NSArray<NSString *> *arguments = NSProcessInfo.processInfo.arguments;
-        unsigned timeoutSeconds = 60;
+        // iPhone16,1 needs a larger squeeze margin, which can take longer;
+        // installs that cannot pass --kaslr-timeout= get 120 s by default.
+        unsigned timeoutSeconds = 120;
         uint64_t parsedTimeout = 0;
         NSString *timeoutText = ArgumentValue(arguments, @"--kaslr-timeout=");
         if (ParseUInt64(timeoutText, &parsedTimeout) && parsedTimeout > 0) {

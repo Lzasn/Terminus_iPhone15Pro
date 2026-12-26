@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "status": "candidate",
+  "machine": "iPhone16,1",
+  "build": "24B156",
+  "kernel_sha256": "0e72702415481c9b9c7b0a8c4fffe440790cc8e00abf2ce3b47b71723d284d10",
+  "ane_interface": "com.apple.driver.AppleH16ANEInterface",
+  "addresses": {
+    "static_kernel_base": "0xfffffff00700c000",
+    "image_size": "0x452c000",
+    "trace_ring_base": "0xfffffff00b4f3130",
+    "trace_ring_counter": "0xfffffff00b50b130",
+    "scratch_base": "0xfffffff00b508130",
+    "scratch_size": "0x3000",
+    "text_exec_base": "0xfffffff00a7d4000",
+    "text_exec_probe_size": "0x100000",
+    "host_vm_info64_control_base": "0xfffffff00b3280f0",
+    "host_vm_info64_data_base": "0xfffffff00b3b6650",
+    "host_vm_info64_size": "0x1a0",
+    "bulk_read_control_base": "0xfffffff00b3281e0",
+    "bulk_read_data_base": "0xfffffff00b3b68ec",
+    "bulk_read_ack_control_base": "0xfffffff00b328118",
+    "bulk_read_ack_data_base": "0xfffffff00b3b67f0"
+  },
+  "evidence": {
+    "host_stats_signature": "0xfffffff00a81cd04",
+    "host_stats_variant": "umull",
+    "graphics_data_base": "0xfffffff00b4ee708",
+    "graphics_data_size": "0x1ca48",
+    "trace_ring_offset": "0x4a28",
+    "trace_counter_offset": "0x1ca28",
+    "hwx_cpu_subtype": 7,
+    "read_sink_planes": [
+      235,
+      236
+    ],
+    "write_sink_planes": [
+      91,
+      92
+    ],
+    "read_post_object_link_offset": 0,
+    "scratch_derivation": "CANDIDATE ONLY: OffsetFinder2 ring-tail heuristic, scratchBase = traceRingCounter - 0x3000; not independently proven safe; same relation holds for ipad16,1-24B156 (0xb586790 - 0x3000 = 0xb583790).",
+    "derived_with": "Terminus tools/target_profile.py @ b5756377 + OffsetFinder2 fc5e8ed (secondary check; geometry flags assumed = ipad16,1 values)",
+    "ipsw_url": "https://updates.cdn-apple.com/2026FallFCS/caafbe7c-285b-4772-a458-f0cef2f0b907/iPhone16,1_27.2.1_24B156_Restore.ipsw",
+    "ipsw_sha256": "7888ca68b9a1607e24dd031498dcf804dd25c937016c255b93a4c4c2b2053903",
+    "kernelcache_member_sha256": "3d95e0111562c2004844bc32e4448bfef411212e2a8eb200a9fbbb0ba14ee27e",
+    "raw_fileset_sha256": "0e72702415481c9b9c7b0a8c4fffe440790cc8e00abf2ce3b47b71723d284d10",
+    "raw_fileset_size": 73351168,
+    "host_stats_cache_table_base": "0xfffffff00b3280c8",
+    "host_stats_slot_bulk": 7,
+    "host_stats_slot_ack": 2
+  },
+  "templates": {
+    "read": {
+      "name": "read_template",
+      "size": 65536,
+      "sha256": "40105d616b233d7cc629b5ab58f213d419ae00c2840d3d5771ce337b08cb1e24"
+    },
+    "write": {
+      "name": "write_max_template",
+      "size": 81920,
+      "sha256": "e42142a4703dc6f575eda8ce3b3044a77a4b35b51b22a731455c3585d188e280"
+    },
+    "exact": {
+      "name": "write_exact6_template",
+      "size": 81920,
+      "sha256": "8c176a4379c7c7ad30558ba5452c3f1f573f7b3bb430ddff48ae14a08cc8b636"
+    },
+    "zero": {
+      "name": "zero_template",
+      "size": 65536,
+      "sha256": "2b75edc7f48c90260ede274c2934d835d4e3f9b918fd11e82a9aca9c5af44d63"
+    },
+    "zero_map_count": 1,
+    "selection_basis": "CANDIDATE: subtype-7 defaults (OffsetFinder2); not validated on hardware"
+  },
+  "capabilities": "0xfef",
+  "capabilities_basis": "CANDIDATE: subtype-7 default baseline (OffsetFinder2); equals ipad16,1-24B156 declaration; no runtime evidence",
+  "exact_bind_vector_offset": "0x160",
+  "templates_validated": false,
+  "runtime_validated": false,
+  "notes": [
+    "DRAFT / CANDIDATE only. Not merged into sources/krw/target_profile.m. Not validated on any device.",
+    "Addresses, kernel_sha256, ane_interface are derived from the exact iPhone16,1 27.2.1/24B156 kernelcache (Apple CDN, BuildManifest-verified).",
+    "ANE geometry (hwx_cpu_subtype, sink planes, post-object link offset, template selection, capabilities, scratchBase) are CANDIDATES borrowed from ipad16,1-24B156 / OffsetFinder2 defaults; they need kext analysis or runtime validation.",
+    "kSocketTargets entries are NOT proposed (4 addresses unknown). Demo RemoteCall offsets must NOT be copied from ipad16,1-24b156."
+  ]
+}

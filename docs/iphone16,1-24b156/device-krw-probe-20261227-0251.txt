@@ -1,0 +1,15 @@
+2026-12-27T02:51:53.348+08:00  SESSION_START id=6F4DE635-B5D7-4AB0-968A-25E993772F0E
+2026-12-27T02:51:53.352+08:00  TARGET iphone16,1-24B156
+2026-12-27T02:51:53.359+08:00  HWX_LAYOUT generic_read promoted=0x4798,0x48cc common=0x5608,0x573c symbol=80 common_index=17 capacity=32 source_run=7
+2026-12-27T02:51:53.361+08:00  HWX_LAYOUT zero maps=0x5608/0x573c
+2026-12-27T02:51:53.364+08:00  templates verified (read/write_max/write_exact/zero64) hwx_subtype=7
+2026-12-27T02:51:53.368+08:00  KASLR CACHE MISS
+2026-12-27T02:51:53.375+08:00  KASLR KERNELCACHE using bundled exact-build image path=/private/var/containers/Bundle/Application/F0D13A2C-03E7-498E-9928-08082351F8D4/Terminus.app/kernelcache.iphone16,1-24B156
+2026-12-27T02:51:53.382+08:00  KASLR DISCLOSURE starting (profile=iphone16,1-24B156, timeout=60s)
+2026-12-27T02:51:53.387+08:00  KASLR DISCLOSURE [*] iOS 27.2.1 (24B156), uid 501
+2026-12-27T02:51:53.535+08:00  KASLR DISCLOSURE [*] kernelcache /private/var/containers/Bundle/Application/F0D13A2C-03E7-498E-9928-08082351F8D4/Terminus.app/kernelcache.iphone16,1-24B156
+2026-12-27T02:51:53.539+08:00  KASLR DISCLOSURE com.apple.kernel 29139CC0-1A55-3330-9645-DBAF7CA7E2D4 (kern.uuid), 818164 candidate return addresses
+2026-12-27T02:51:53.542+08:00  KASLR DISCLOSURE [1] LZFSE stream: one "bvxn" block for 698 bytes, last 22 bytes dropped -> 42 bytes
+2026-12-27T02:51:53.543+08:00  KASLR DISCLOSURE [2] /var/mobile/Containers/Data/Application/64DCBFF3-F298-4E93-9141-828E98289BED/Documents/lzfse_short_block.13464: uncompressed_size=65536, type 11, UF_COMPRESSED, mapped shared
+2026-12-27T02:51:53.547+08:00  KASLR DISCLOSURE [*] tick source: getloadavg
+2026-12-27T02:51:53.589+08:00  KASLR DISCLOSURE [*] memory: 7681 MB RAM, 6557 MB available to this app before jetsam

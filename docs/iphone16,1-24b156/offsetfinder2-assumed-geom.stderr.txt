@@ -1,0 +1,22 @@
+python.exe : note: host_stats: umull signature 0xfffffff00a81cd04 (ANE kext: com.apple.driver.AppleH16ANEInterface)
+所在位置 行:6 字符: 1
++ & $py "$of\terminus_profile.py" --kernelcache $raw --machine "iPhone1 ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (note: host_stat...16ANEInterface):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+note: host_statistics cache table confirms the bulk/ack slots (+0x0/+0x28/+0xf0)
+note: ANE kext analysis skipped: python capstone is not installed (pip3 install capstone)
+note: hwxCPUSubtype 7 inferred from iPhone16,1 (A17PRO) (--soc overrides)
+note: capabilities 0xfef defaulted to the validated baseline for subtype 7 (--capabilities overrides)
+note: ANE facts: subtype 7, readSink (235, 236), writeSink (91, 92), readPostObjectLinkOffset 0x0, exactBindVectorOffse
+t 0x160, capabilities 0xfef
+note: scratchBase 0xfffffff00b508130 (ring-tail; no static references)
+note: template read  read_template.hwx size 65536 subtype 7 sha256 40105d616b233d7c...
+note: template write write_max_template.hwx size 81920 subtype 7 sha256 e42142a4703dc6f5...
+note: template exact write_exact6_template.hwx size 81920 subtype 7 sha256 8c176a4379c7c7ad...
+note: template zero  zero_template.hwx size 65536 subtype 7 sha256 2b75edc7f48c9026...
+note: zeroMapCount 1
+note: compiler arch h16, clone MLIR token h16g
+note: clone transport: if the direct loader gives error 59 bad program image, the target needs the compiler-clone trans
+port with h16 / h16g (seen on A13 and iphone15,2-24a437 so far, any other target may need it too)

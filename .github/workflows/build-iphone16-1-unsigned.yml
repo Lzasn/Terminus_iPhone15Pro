@@ -1,0 +1,108 @@
+name: build-iphone16,1-unsigned
+
+# Build-only. No signing, no device access, no test execution.
+# Manual trigger only (workflow_dispatch) so it can never run from a PR.
+on:
+  workflow_dispatch:
+    inputs:
+      configuration:
+        description: "Xcode configuration"
+        type: choice
+        default: Debug
+        options:
+          - Debug
+          - Release
+      runner:
+        description: "Runner (self-hosted = Mac mini M4, which currently has only Command Line Tools; hosted = GitHub macos-latest, if your plan allows)"
+        type: choice
+        default: self-hosted
+        options:
+          - self-hosted
+          - hosted
+
+permissions:
+  contents: read
+
+jobs:
+  build-unsigned:
+    # self-hosted = labels on the Mac mini M4 runner page (self-hosted / macOS / ARM64)
+    # hosted = GitHub-hosted macOS runner (fallback when the Mac mini lacks full Xcode)
+    runs-on: ${{ inputs.runner == 'hosted' && 'macos-latest' || 'self-hosted' }}
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Locate Xcode
+        run: |
+          set -uo pipefail
+          echo "developer dir before: $(xcode-select -p || true)"
+          echo "== /Applications =="
+          ls -1 /Applications 2>/dev/null | head -40 || true
+          echo "== spotlight Xcode =="
+          mdfind "kMDItemCFBundleIdentifier == 'com.apple.dt.Xcode'" 2>/dev/null | head -5 || true
+          ls -d /Applications/Xcode*.app 2>/dev/null || true
+          XCODE_APP="$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -z "$XCODE_APP" ] || [ ! -d "$XCODE_APP/Contents/Developer" ]; then
+            echo "::error::No full Xcode.app found under /Applications (active dir is Command Line Tools). Install Xcode on the Mac mini and re-run."
+            exit 1
+          fi
+          echo "Using Xcode: $XCODE_APP"
+          echo "DEVELOPER_DIR=$XCODE_APP/Contents/Developer" >> "$GITHUB_ENV"
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks
+          xcodebuild -list -project Terminus.xcodeproj || true
+
+      - name: Build arm64e app (unsigned)
+        run: |
+          set -o pipefail
+          mkdir -p build
+          xcodebuild \
+            -project Terminus.xcodeproj \
+            -target Terminus \
+            -configuration "${{ inputs.configuration }}" \
+            -sdk iphoneos \
+            ARCHS=arm64e ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            CONFIGURATION_BUILD_DIR="$PWD/build/out" \
+            OBJROOT="$PWD/build/obj" \
+            SYMROOT="$PWD/build/sym" \
+            build 2>&1 | tee build/xcodebuild.log
+
+      - name: Bundle exact-build kernelcache (offline KASLR path)
+        run: |
+          # First real-device run (02:35 UTC+8) matched the profile and verified the
+          # templates, then failed at "KASLR KERNELCACHE download failed".  Upstream
+          # krw.m:1043-1054 looks for a bundled resource named kernelcache.<identifier>;
+          # kslide_resolve accepts this IMG4/LZFSE wrapper ("bvx2" at offset 56).
+          cp resources/kernelcache.iphone16,1-24B156 build/out/Terminus.app/
+          test -s build/out/Terminus.app/kernelcache.iphone16,1-24B156
+          shasum -a 256 build/out/Terminus.app/kernelcache.iphone16,1-24B156
+
+      - name: Verify arm64e slice
+        run: |
+          APP="$PWD/build/out/Terminus.app"
+          test -d "$APP"
+          lipo -info "$APP/Terminus"
+          otool -hv "$APP/Terminus" | head -5
+          plutil -p "$APP/Info.plist" | head -20
+          test -s "$APP/kernelcache.iphone16,1-24B156"
+
+      - name: Package unsigned IPA (for free-Apple-ID sideload re-signing)
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/out/Terminus.app build/ipa/Payload/
+          (cd build/ipa && zip -qry "../Terminus-unsigned-${{ inputs.configuration }}-arm64e.ipa" Payload)
+          ls -l build/Terminus-unsigned-${{ inputs.configuration }}-arm64e.ipa
+
+      - name: Upload unsigned app + ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: Terminus-unsigned-${{ inputs.configuration }}-arm64e
+          path: |
+            build/out/Terminus.app
+            build/Terminus-unsigned-${{ inputs.configuration }}-arm64e.ipa
+          if-no-files-found: error

@@ -1,4 +1,17 @@
-# Terminus
+<h1 align="center">Terminus</h1>
+
+<p align="center"><sub>Apple Neural Engine kernel read/write primitive for iOS 27.0–27.2.1</sub></p>
+
+<p align="center">
+  <a href="readme.zh-CN.md">简体中文</a> · <b>English</b>
+</p>
+
+<p align="center">
+  <img alt="iOS 27.0–27.2.1" src="https://img.shields.io/badge/iOS-27.0--27.2.1-blue">
+  <img alt="iPhone 15 Pro · 24B156" src="https://img.shields.io/badge/iPhone%2015%20Pro-24B156-success">
+  <img alt="KRW validated" src="https://img.shields.io/badge/KRW-validated-success">
+  <a href="#license"><img alt="License GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-blue"></a>
+</p>
 
 Terminus is an Apple Neural Engine kernel read/write primitive supporting iOS
 27.0 through 27.2.1. It uses exact machine/build profiles to resolve KASLR,
@@ -6,8 +19,13 @@ prepare the required ANE models and expose serialized kernel buffer I/O, and
 has been tested on the device/build pairs listed below. iOS 26.x and iOS 18.x
 are not susceptible to this bug.
 
+> [!IMPORTANT]
+> **Status:** validated on iPhone 15 Pro (`iPhone16,1`) / iOS 27.2.1 (`24B156`).
+
 The repository also includes a demo that uses Terminus to demonstrate
 RemoteCall access to and interaction with SpringBoard.
+
+The Demo does not currently run on iPhone 15 Pro (technical issue). KASLR and KRW initialization pass, and SpringBoard is located; after the JOP write, later steps still require kernel reads, while the ANE model loader keeps returning `Program load failed — no memory`. The worker thread then blocks on a kernel mutex. This leads to a watchdog timeout or a kernel data abort in the ANE driver, and the device reboots. The UI stays at “finding SpringBoard…”, and RemoteCall installation never completes.
 
 ## ANE parser bug
 
@@ -24,6 +42,9 @@ kernel copyout path to provide the read/write primitive below.
 
 Apple fixed the issue in iOS 27.3 beta 1 (`24C5037i`) by rejecting plane IDs
 above 3 before they reach the vulnerable code.
+
+
+---
 
 ## Primitive
 
@@ -65,11 +86,8 @@ from that address; `send` copies up to eight bytes to it. Writes are read
 back, with a restore attempt on failure. `krw_deinit` restores the queue,
 closes the sockets, and unlocks and unmaps the page.
 
-## Demo
 
-`Demo` contains a SpringBoard remote-call demonstration built on
-Terminus. It installs an animated overlay that remains active after Demo exits.
-Reboot before retrying if `Documents/bulk_session.open` survives a run.
+---
 
 ## KASLR slide recovery
 
@@ -92,42 +110,59 @@ The LZFSE disclosure is fixed in iOS 27.3. Terminus's supported 27.0 through
 27.2.1 builds remain in range; a fixed build fails closed after the trigger
 stops returning pages.
 
+
+---
+
 ## Device support
 
 Support is tied to an exact device and OS build, not an iOS version alone.
-Terminus has been tested on these device/build pairs:
+This fork keeps only the iPhone 15 Pro (`iPhone16,1`) / iOS 27.2.1 (`24B156`)
+profile:
 
-| Device | iOS version | Build |
-| --- | --- | --- |
-| iPad mini (A17 Pro, `iPad16,1`) | 27.2.1 | `24B156` |
-| iPhone 11 (`iPhone12,1`) | 27.2.1 | `24B156` |
-| iPhone 11 Pro (`iPhone12,3`) | 27.2.1 | `24B156` |
-| iPhone SE (2nd generation, `iPhone12,8`) | 27.0.1 | `24A446` |
-| iPhone SE (2nd generation, `iPhone12,8`) | 27.2.1 | `24B156` |
-| iPhone 18 Pro (`iPhone19,2`) | 27.0.1 | `24A446` |
-| iPhone Duo (`iPhone19,4`) | 27.1 | `24A94425` |
+| Device | iOS version | Build | Status |
+| --- | --- | --- | --- |
+| iPhone 15 Pro (`iPhone16,1`) | 27.2.1 | `24B156` | ✅ validated |
 
-Bringing up a target means deriving its kernel addresses, scratch and copyout
-layout, ANE subtype and plane geometry, then adapting native HWX carriers and
-validating their reads, writes and cleanup on hardware. Derivation records are
-kept in [device_profiles](device_profiles/), with the supporting profile and
-model-building helpers in [tools](tools/).
+The [iPhone16,1 / 24B156 profile](device_profiles/iphone16,1-24b156.json) is
+validated on an iPhone 15 Pro. Its kernel addresses,
+host_statistics64 slots and scratch window come from the exact build's
+kernelcache, its ANE geometry from `AppleH16ANEInterface`, and the standard
+kernel I/O proof and probe pass with `Capabilities: 0xfef`. The profile also
+works with its kernelcache bundled in the app; the 8 GB device needs a 1.5 GiB
+KASLR squeeze margin.
 
-Those details can differ between devices on the same release and between
-builds for the same device. Model admission varies as well: some targets load
-precompiled carriers directly, while others require a compiler-created clone.
-Profiles and models are never assumed portable, and unknown combinations fail
-before ANE initialization.
+### Verification
 
-The `iPhone19,2` / `24A446` profile is runtime-validated on iPhone 18 Pro. Its
-`arm64e.x1` kernel layout, H18 carrier planes, scratch window, standard kernel
-I/O proof and acknowledged bulk session were all verified on the exact build.
+<p align="center">
+  <a href="docs/iphone16,1-24b156/krw-proof-iphone16,1-24b156.jpg"><img src="docs/iphone16,1-24b156/krw-proof-iphone16,1-24b156.jpg" alt="KRW proof PASS on iPhone 15 Pro (24B156)" width="320"></a>
+</p>
+
+The screen shows: `KRW PROOF PASS total_ms=72029`, kernel slide `0x4aec0000`, capabilities `0xfef`.
+
+Upstream Terminus listed other device/build pairs. Their profiles and
+per-device data are not included in this fork.
+
+
+## Building the KRW validation app
+
+`Terminus.xcodeproj` builds the standalone `Terminus` app used to verify KRW. The build environment requires macOS 26+ (Apple Silicon), a full Xcode 27 with the iOS SDK, and `xcodebuild`.
+
+```sh
+xcodebuild -project Terminus.xcodeproj -target Terminus -configuration Debug \
+  -sdk iphoneos ARCHS=arm64e ONLY_ACTIVE_ARCH=NO \
+  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+```
+
+Copy `resources/kernelcache.iphone16,1-24B156` into `Terminus.app/` before packaging. After signing and installing, tap `RUN TESTS` or launch with `--auto`. A pass ends with `KRW PROOF PASS` and `== PASS ==`. `--kaslr-only` only resolves the slide; `--krw-proof` runs the standard probe during init; `--fast-bulk-rw-proof` runs the bulk probe during init.
+
+---
 
 ## Credits
 
 - [0xjohnny](https://x.com/0xjohnny) for developing the ANE kernel exploit.
 - [@ecc521](https://x.com/ecc521) for the freed-page KASLR slide resolver.
 - [forcequit](https://x.com/forcequitOS) for the RemoteCall work.
+- [Lzasn](https://github.com/Lzasn) for validating that KRW works on an iPhone 15 Pro.
 - [htrowii](https://x.com/htrowii) for ANE research that helped exploit the
   bug.
 - [weezerOSINT](https://x.com/weezerOSINT) for facilitating the team effort
@@ -144,6 +179,9 @@ I/O proof and acknowledged bulk session were all verified on the exact build.
   by wh1te4ever.
 - [Dopamine](https://github.com/opa334/Dopamine) by opa334.
 - [libkrw](https://github.com/Siguza/libkrw) by Siguza.
+
+
+---
 
 ## License
 
